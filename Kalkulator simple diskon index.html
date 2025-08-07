@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Perhitungan Diskon</title>
+    <style>
+        /* ===== RESET CSS GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* padding dan border termasuk dalam width/height */
+        }
+        /* ===== STYLING BODY UTAMA ===== */
+        body {
+            font-family: 'segoe UI', Tahoma, Geneva, verdana, sans-serif; /* Font modern */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Gradient background */
+            min-height: 100vh; /* tinggi minimum 100% viewport */
+            display: flex; /* layout flexbox */
+            justify-content: center; /* posisi horizontal  tengah */
+            align-items: center; /* posisi vertikal tengah */
+            padding: 20px; /* padding untuk responsive di mobile */
+        }
+        /* ===== CONTAINER UTAMA APLIKASI ===== */
+        .container {
+            background: rgba(255, 255, 255, 0.95); /* Background putih semi-transparan */
+            padding: 40px; /* ruang dalam yang besar */
+            border-radius: 20px; /* sudut melengkung besar */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); /* sayangan dalam untuk depth */
+            backdrop-filter: blur(10px); /* efek blur pada background*/
+            max-width: 500px; /* lebar maksimal container */
+            width: 100%; /* lebar 100% dari parent */
+            transform: translateY(0); /* posisi awal untuk animasi */
+            transition: transform 0.3s ease; /* transisi smooth untuk hover */
+        }
+
+        /* ===== EFEK HOVER PADA CONTAINER ===== */
+        .container:hover {
+            transform: translateY(-5px); /* naik 5px saat di-hover */
+        }
+
+        /* ===== STAYLING JUDUL UTAMA ===== */
+        h1 {
+            text-align: center; /* teks di tengah */
+            color: #333; /* warna abu-abu gelap */
+            margin-bottom: 30px; /* jarak bawah */
+            font-size: 2.2rem; /* ukuran font besar */
+            /* Gradient text effect */
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; /* clip background ke teks (webkit) */
+            -webkit-text-fill-color: transparent; /* teks transparan untuk menampilkan gradient */
+            background-clip: text; /* clip background ke teks (standard) */
+        }
+
+        /* ===== STYLING GRUP FORM ===== */
+        .form-group {
+            margin-bottom: 25px; /* jarak antar grup form */
+        }
+
+        /* ===== STYLING LABEL INPUT ===== */
+        label {
+            display: block; /* tampil sebagai blok (baris baru) */
+            margin-bottom: 8px; /* jarak dengan input */
+            font-weight: 600; /* font semi-bold */
+            color: #555; /* warna abu-abu sedang */
+            font-size: 1.1rem; /* ukuran font sedikit lebih besar */
+        }
+
+        /* ===== STYLING INPUT NUMBER ===== */
+        input[type="number"] {
+            width: 100%; /* lebar penuh */
+            padding: 15px; /* padding dalam yang besar */
+            border: 2px solid #e1e5e9; /* border abu-abu terang */
+            border-radius: 12px; /* sudut melengkung */
+            font-size: 1.1rem; /* ukuran font */
+            transition: all 0.3s ease; /* transisi smooth untuk semua properti*/
+            background: #f8f9fa; /* background abu-abu sangat terang */
+        }
+        /* ===== EFEK FOCUS PADA INPUT ===== */
+        input[type="number"]:focus {
+            outline: none; /* hilangkan outline default */
+            border-color: #667eea; /* border biru saat focus */
+            background: white; /* background putih saat focus */
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); /* shadow biru transparan */
+        }
+        /* ===== STYLING TOMBOL UTAMA ===== */
+        .btn {
+            width: 100%; /* lebar penuh */
+            padding: 15px; /* padding yang besar */
+            background: linear-gradient(135deg, #667eea, #764ba2); /* gradient background */
+            color: white; /* teks putih */
+            border: none; /* hilangkan border */
+            border-radius: 12px; /* sudut melengkung */
+            font-size: 1.2rem; /* ukuran font besar */
+            font-weight: 600; /* font semi-bold */
+            cursor: pointer; /* cursor pointer */
+            transition: all 0.3s ease; /* transisi smoth */
+            margin-bottom: 20px; /* jarak bawah */
+        }
+        /* ===== EFEK HOVER PADA TOMBOL ===== */
+        .btn:hover {
+            transform: translateY(-2px); /* naik 2px */
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3); /* shadow biru saat hover */
+        }
+        /* ===== EFEK ACTIVE= PADA TOMBOL ===== */
+        .btn:active {
+            transform: translateY(0); /* kembali ke posisi normal saat diklik */
+        }
+        /* ===== STYLING AREA HASIL ===== */
+        .result {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef); /* Gradient background abu-abu */
+            padding: 25px; /* padding besar */
+            border-radius: 15px; /* Sudut melengkung */
+            margin-top: 20px; /* jarak atas */
+            border-left: 5px solid #667eea; /* border kiri biru sebagai aksen */
+            opacity: 0; /* transparan secara default */
+            transform: translateY(20px); /* posisi awal untuk animasi */
+            transition: all 0.5s ease; /* transisi smooth untuk animasi masuk */
+        }
+        /* ===== class untuk menampilkan hasil ===== */
+        .result.show {
+            opacity: 1; /* opasitas penuh */
+            transform: translateY(0); /* posisi normal */
+        }
+        /* ===== STYLING JUDUL HASIL ===== */
+        .result h3 {
+            color: #333; /* warna abu- abu gelap */
+            margin-bottom: 15px; /* jarak bawah */
+            font-size: 1.3rem; /* ukuran font */
+        }
+        /* ===== STYLING ITEM HASIL ===== */
+        .result-item {
+            display: flex; /* Layout flexbox */
+            justify-content: space-between; /* ruang antara label dan nilai */
+            margin-bottom: 12px; /* jarak bawah */
+            padding: 10px; /* padding dalam */
+            background: white; /* background putih */
+            border-radius: 8px; /* sudut melengkung kecil */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); /* shadow halus */
+        }
+        /* ===== STYLING NILAI HASIL ===== */
+        .result-value {
+            font-weight: 700; /* font bold */
+            color: #667eea; /* warna biru */
+        }
+        /* ===== STYLING PESAN ERROR ===== */
+        .error {
+            color: #dc3545; /* warna merah */
+            font-size: 0.9rem; /* ukuran font kecil */
+            margin-top: 5px; /* jarak atas */
+            display: none; /* tersembunyi secara default */
+        }
+        /* ===== STYLING UNTUK NILAI MATA UANG ===== */
+        .currency {
+            color: #28a745; /* warna hijau untuk mata uang */
+            font-weight: bold; /* font tebal */
+        }
+        /* ===== ANIMASI SHAKE UNTUK ERROR ===== */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        /* ===== CLASS UNTUK EFEK SHAKE ===== */
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        /* ===== STYLING GRUP INPUT DENGAN PREFIX/SUFFIX ===== */
+        .input-group {
+            position: relative;
+        }
+        /* ===== STYLING PREFIX INPUT (Rp) ===== */
+        .input-prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+        }
+        /* ===== STYLING SUFFIX INPUT (%) ===== */
+        .input-suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+        }
+        /* ===== PADDING KHUSUS UNTUK INPUT DENGAN PREFIX ===== */
+        input.with-prefix {
+            padding-left: 45px; /* Padding kiri lebih besar untuk memberi ruang prefix */
+        }
+        /* ===== PADDING KHUSUS UNTUK INPUT DENGAN SUFFIX ===== */
+        input.with-suffix {
+            padding-right: 45px; /* Padding kanan lebih besar untuk memberi ruang suffix*/
+        }
+    </style>
+</head>
+<body>
+<!-- ===== CONTAINER UTAMA APLIKASI ===== -->
+<div class="container">
+    <!-- ===== JUDUL APLIKASI DENGAN EMOJI ===== -->
+    <h1>kalkulator diskon</h1>
+    <!-- ===== FORM UTAMA UNTUK INPUT ===== -->
+    <form id="discountForm">
+        <!-- ===== INPUT HARGA ASLI ===== -->
+        <div class="form-group">
+            <label for="originalPrice">Harga Asli Barang:</label>
+            <div class="input-group">
+                <!-- Prefix "Rp" untuk mata uang -->
+                <span class="input-prefix">Rp</span>
+                <!-- Input harga dengan validasi HTML5 -->
+                <input type="number" id="originalPrice" class="with-prefix" placeholder="Masukan harga asli" min="0" step="0.01" required>
+            </div>
+            <!-- Pesan error untuk harga (tersembunyi secara default) -->
+            <div class="error" id="priceError">Harga harus lebih dari 0</div>
+        </div>
+        <!-- ===== INPUT PERSENTASE DISKON ===== -->
+        <div class="form-group">
+            <label for="discountPercent">Persentase Diskon:</label>
+            <div class="input-group">
+                <!-- Input diskon dengan validasi HTML5-->
+                <input type="number" id="discountPercent" class="with-suffix" placeholder="Masukkan persentase diskon" min="0" max="100" step="0.01" required>
+                <!-- Suffix "%" untuk persentase -->
+                <span class="input-suffix">%</span>
+            </div>
+            <!-- Pesan error untuk diskon (tersembunyi secara default) -->
+            <div class="error" id="discountError">Diskon harus antara 0% - 100%</div>
+        </div>
+        <!-- ==== TOMBOL SUBMIT DENGAN EMOJI ==== -->
+        <button type="submit" class="btn">hitung diskon</button>
+    </form>
+    <!-- ==== AREA HASIL PERHITUNGAN (TERSEMBUNYI SECARA DEFAULT) ==== -->
+    <div id="result" class="result">
+        <!-- judul hasil dengan emoji -->
+        <h3> hasil perhitungan:</h3>
+        <!-- Menampilkan harga asli -->
+        <div class="result-item">
+            <span class="result-label">Harga Asli:</span>
+            <span class="result-value currency" id="displayOriginalPrice">Rp 0</span>
+        </div>
+        <!-- Menampilkan persentase diskon -->
+        <div class="result-item">
+            <span class="result-label">Persentase Diskon:</span>
+            <span class="result-value" id="displayDiscountPercent">0%</span>
+        </div>
+        <!-- Menampilkan nilai diskon dalam rupiah -->
+        <div class="result-item">
+            <span class="result-label">Nilai Diskon:</span>
+            <span class="result-value currency" id="displayDiscountAmount">Rp 0</span>
+        </div>
+        <!-- Menampilkan total harga setelah diskon dengan styling khusus -->
+        <div class="result-item" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+            <span class="result-label" style="color:white;">Total Harga setelah Diskon:</span>
+            <span class="result-value" style="color: #ffeb3b; font-size: 1.2rem;" id="displayFinalPrice">Rp 0</span>
+        </div>
+    </div>
+</div>
+<script>
+    /* ===== DEKLARASI VARIABEL UNTUK ELEMEN DOM ===== */
+    // Mengambil referensi elemen-elemen yang akan sering digunakan
+    const form = document.getElementById('discountForm'); // Form utama
+    const originalPriceInput = document.getElementById('originalPrice'); // Input harga
+    const discountPercentInput = document.getElementById('discountPercent'); // Input diskon
+    const resultDiv = document.getElementById('result'); // Area hasil
+    const priceError = document.getElementById('priceError'); // Error harga
+    const discountError = document.getElementById('discountError'); // Error diskon
+
+    /* ===== FUNGSI UNTUK MEMFORMAT ANGKA KE FORMAT RUPIAH ===== */
+    function formatRupiah(amount) {
+        // Menggunakan Intl.NumberFormat untuk format mata uang Indonesia
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency', // Style mata uang
+            currency: 'IDR', // Mata uang Indonesia
+            minimumFractionDigits: 0, // Minimum digit desimal
+            maximumFractionDigits: 0, // Maksimum digit desimal
+        }).format(amount);
+    }
+
+    /* ===== FUNGSI UNTUK VALIDASI INPUT USER ===== */
+    function validateInputs() {
+        let isValid = true; // Flag untuk melacak validitas
+        const price = parseFloat(originalPriceInput.value);
+        const discount = parseFloat(discountPercentInput.value);
+
+        // ===== VALIDASI HARGA ASLI =====
+        if (isNaN(price) || price <= 0) {
+            priceError.style.display = 'block'; // Tampilkan error
+            originalPriceInput.style.borderColor = '#dc3545'; // Border merah
+            originalPriceInput.classList.add('shake'); // Tambah efek shake
+            // Hapus efek shake setelah 500ms
+            setTimeout(() => originalPriceInput.classList.remove('shake'), 500);
+            isValid = false; // Set flag invalid
+        } else {
+            priceError.style.display = 'none';
+            originalPriceInput.style.borderColor = '#28a745';
+        }
+
+        // ===== VALIDASI PERSENTASE DISKON =====
+        if (isNaN(discount) || discount < 0 || discount > 100) {
+            discountError.style.display = 'block'; // Tampilkan error
+            discountPercentInput.style.borderColor = '#dc3545'; // Border merah
+            discountPercentInput.classList.add('shake'); // Tambah efek shake
+            // Hapus efek shake setelah 500ms
+            setTimeout(() => discountPercentInput.classList.remove('shake'), 500);
+            isValid = false; // Set flag invalid
+        } else {
+            discountError.style.display = 'none';
+            discountPercentInput.style.borderColor = '#28a745';
+        }
+        return isValid; // Kembalikan status validitas
+    }
+
+    /* ===== FUNGSI UNTUK MENGHITUNG DISKON ===== */
+    function calculateDiscount() {
+        // Ambil nilai input yang sudah tervalidasi
+        const originalPrice = parseFloat(originalPriceInput.value);
+        const discountPercent = parseFloat(discountPercentInput.value);
+        // ===== RUMUS PERHITUNGAN DISKON =====
+        // Nilai diskon = (Harga asli × Persentase diskon) ÷ 100
+        const discountAmount = (originalPrice * discountPercent) / 100;
+        // Harga final = Harga asli - Nilai diskon
+        const finalPrice = originalPrice - discountAmount;
+        // Kembalikan objek dengan semua hasil perhitungan
+        return {
+            originalPrice,
+            discountPercent,
+            discountAmount,
+            finalPrice
+        };
+    }
+
+    /* ===== FUNGSI UNTUK MENAMPILKAN HASIL PERHITUNGAN ===== */
+    function displayResult(calculation) {
+        // Update setiap elemen hasil dengan format rupiah
+        document.getElementById('displayOriginalPrice').textContent = formatRupiah(calculation.originalPrice);
+        document.getElementById('displayDiscountPercent').textContent = calculation.discountPercent + '%';
+        document.getElementById('displayDiscountAmount').textContent = formatRupiah(calculation.discountAmount);
+        document.getElementById('displayFinalPrice').textContent = formatRupiah(calculation.finalPrice);
+
+        // Tampilkan area hasil dengan animasi
+        resultDiv.classList.add('show');
+    }
+
+    /* ===== EVENT LISTENER UNTUK FORM SUBMISSION ===== */
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Mencegah form submit default (reload halaman)
+        // Jalankan validasi, jika valid maka hitung dan tampilkan hasil
+        if (validateInputs()) {
+            const calculation = calculateDiscount(); // Hitung diskon
+            displayResult(calculation); // Tampilkan hasil
+        }
+    });
+
+    // ===== REAL-TIME VALIDATION UNTUK INPUT HARGA =====
+    originalPriceInput.addEventListener('input', function () {
+        if (this.value && parseFloat(this.value) > 0) {
+            priceError.style.display = 'none'; // Sembunyikan error
+            this.style.borderColor = '#28a745'; // Border hijau (valid)
+        }
+    });
+    // ===== REAL-TIME VALIDATION UNTUK INPUT DISKON =====
+    discountPercentInput.addEventListener('input', function () {
+        const value = parseFloat(this.value);
+        if (this.value && value >= 0 && value <= 100) {
+            discountError.style.display = 'none'; // Sembunyikan error
+            this.style.borderColor = '#28a745'; // Border hijau (valid)
+        }
+    });
+
+    /* ===== FORMAT INPUT HARGA SAAT KEHILANGAN FOKUS ===== */
+    originalPriceInput.addEventListener('blur', function () {
+        if (this.value) {
+            const value = parseFloat(this.value);
+            if (!isNaN(value) && value > 0) {
+                this.value = value.toFixed(0); // Hapus desimal
+            }
+        }
+    });
+</script>
+</body>
+          </html>
